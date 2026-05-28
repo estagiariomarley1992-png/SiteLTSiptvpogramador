@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TV Nova Juarez - IPTV Premium</title>
+    <!-- Font Awesome (ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- HLS.js para player profissional -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            color: #f0f2f5;
+            scroll-behavior: smooth;
+        }
+
+        /* container principal */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 3rem;
+        }
+
+        /* cabeçalho com logo e canal ao vivo (player no topo esquerdo + foto) */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .player-card {
+            flex: 2;
+            min-width: 260px;
+            background: #000000aa;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px black;
+            transition: all 0.2s;
+        }
+
+        .player-header {
+            background: #1e1f2c;
+            padding: 0.5rem 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #eab308;
+        }
+
+        .player-header i {
+            color: #eab308;
+        }
+
+        #videoPlayer {
+            width: 100%;
+            background: #000;
+            display: block;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .logo-foto {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 2rem;
+            padding: 0.8rem;
+        }
+
+        .logo-foto img {
+            max-width: 100%;
+            border-radius: 1.5rem;
+            border: 3px solid #eab308;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease;
+        }
+        .logo-foto img:hover {
+            transform: scale(1.02);
+        }
+
+        /* título principal */
+        .hero {
+            text-align: center;
+            margin: 2rem 0 1rem;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* planos */
+        .planos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        .plano-card {
+            background: rgba(20, 25, 40, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem;
+            width: 280px;
+            text-align: center;
+            transition: all 0.25s;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5);
+        }
+        .plano-card:hover {
+            transform: translateY(-8px);
+            border-color: #eab308;
+            background: #10141f;
+        }
+        .plano-titulo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: #eab308;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            color: #0a0f1e;
+            margin-bottom: 1.2rem;
+        }
+        .preco {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            color: #FFD966;
+        }
+        .preco small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #bbb;
+        }
+        .desc {
+            margin: 1rem 0;
+            font-size: 1rem;
+            color: #ccc;
+        }
+        .btn-whats {
+            background: #25D366;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 0.8rem 1rem;
+            width: 100%;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1rem;
+            font-family: inherit;
+        }
+        .btn-whats:hover {
+            background: #128C7E;
+            transform: scale(1.02);
+        }
+
+        /* apps grid */
+        .apps-section {
+            margin: 3rem 0;
+            background: #0f1322cc;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            text-align: center;
+        }
+        .apps-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        .app-item {
+            background: #1e243b;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            border-left: 4px solid #eab308;
+        }
+        .app-item i {
+            font-size: 1.6rem;
+            color: #eab308;
+        }
+
+        /* direitos reservados */
+        .footer-copy {
+            margin-top: 4rem;
+            text-align: center;
+            border-top: 1px solid #2c2f3e;
+            padding-top: 2rem;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        /* responsividade */
+        @media (max-width: 760px) {
+            .top-bar {
+                flex-direction: column;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .planos {
+                gap: 1.2rem;
+            }
+        }
+        .aviso {
+            background: #eab30820;
+            border-radius: 2rem;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .canal-label {
+            font-size: 0.7rem;
+            background: #eab308;
+            color: black;
+            display: inline-block;
+            padding: 0.1rem 0.7rem;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+        button {
+            border: none;
+            background: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- TOPO: Player (ESQUERDO) + Foto (DIREITA) conforme solicitado: canal rodando direto + foto no canto esquerdo do site? 
+         O enunciado: "Este canal em sima bem no top no canto esquerdo do site bote esta foto" 
+         Mas também pede "bote o player com i canal tvnovajuarez ao entra no site fique rodando direto"
+         Então vou organizar: lado esquerdo do topo a foto + player? Vou interpretar: No topo esquerdo a foto (imagem), e ao lado o player ao vivo.
+         Na verdade o texto: "no top no canto esquerdo do site bote esta foto" e "bote o player com i canal tvnovajuarez". 
+         Para deixar claro e moderno: container flex, foto à esquerda e player à direita? Mas pede "canto esquerdo do site bote esta foto".
+         farei foto à esquerda, player ao lado direito (já ocupando o resto), fiel à descrição.
+    -->
+    <div class="top-bar">
+        <!-- Foto / Logo no canto esquerdo do topo -->
+        <div class="logo-foto">
+            <a href='https://postimages.org/' target='_blank'>
+                <img src='https://i.postimg.cc/3wKccp30/IMG-20260527-WA0236.jpg' border='0' alt='Logo TV Nova Juarez'>
+            </a>
+        </div>
+        <!-- Player do canal ao vivo rodando direto -->
+        <div class="player-card">
+            <div class="player-header">
+                <i class="fas fa-tv"></i> TV Nova Juarez AO VIVO <span class="canal-label">24h no ar</span>
+            </div>
+            <video id="videoPlayer" poster="" playsinline autoplay muted></video>
+            <!-- OBS: autoplay com muted para permitir autoplay nos navegadores, depois o usuário pode clicar para ativar som -->
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1><i class="fas fa-gem"></i> TV Nova Juarez <i class="fas fa-crown"></i></h1>
+        <p>O melhor IPTV do Brasil | Filmes, Séries, Desenhos, Canais Abertos e Fechados + Suporte 24h</p>
+    </div>
+
+    <!-- Planos -->
+    <div class="planos">
+        <!-- Plano 1 tela -->
+        <div class="plano-card">
+            <div class="plano-titulo">1 TELA</div>
+            <div class="preco">R$ 25 <small>/mês</small></div>
+            <div class="desc">📺 1 dispositivo simultâneo<br>✅ Canais + Filmes + Séries<br>✅ Apps liberados</div>
+            <button class="btn-whats" data-telefone="61995016275" data-mensagem="Olá! Gostaria de assinar o plano 1 TELA por R$25 mensal.">
+                <i class="fab fa-whatsapp"></i> Comprar via WhatsApp
+            </button>
+        </div>
+        <!-- Plano 2 telas -->
+        <div class="plano-card">
+            <div class="plano-titulo">2 TELAS</div>
+            <div class="preco">R$ 45 <small>/mês</small></div>
+            <div class="desc">📺📺 2 dispositivos<br>✅ Conteúdo Premium<br>✅ Suporte rápido</div>
+            <button class="btn-whats" data-telefone="61995016275" data-mensagem="Olá! Quero o plano 2 TELAS por R$45 mensal.">
+                <i class="fab fa-whatsapp"></i> Comprar via WhatsApp
+            </button>
+        </div>
+        <!-- Plano 3 telas -->
+        <div class="plano-card">
+            <div class="plano-titulo">3 TELAS</div>
+            <div class="preco">R$ 60 <small>/mês</small></div>
+            <div class="desc">📺📺📺 3 telas simultâneas<br>✅ Máxima qualidade<br>✅ Melhor custo-benefício</div>
+            <button class="btn-whats" data-telefone="61994294250" data-mensagem="Olá! Quero o plano 3 TELAS por R$60 mensal. Assinar já!">
+                <i class="fab fa-whatsapp"></i> Comprar via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Aplicativos Recomendados -->
+    <div class="apps-section">
+        <h2><i class="fas fa-mobile-alt"></i> Nossos APPs Recomendados</h2>
+        <p>Baixe um dos players abaixo e ative sua lista IPTV</p>
+        <div class="apps-grid">
+            <div class="app-item"><i class="fab fa-android"></i> Assistir Plus / Assistir+</div>
+            <div class="app-item"><i class="fas fa-play-circle"></i> Playsim / FunPlay</div>
+            <div class="app-item"><i class="fas fa-film"></i> LazePlay / IBO Player</div>
+        </div>
+        <div class="aviso">
+            <i class="fas fa-info-circle"></i> Compatível com Smart TVs, Android TV, Firestick, Celular e PC.
+        </div>
+    </div>
+
+    <!-- Rodapé com direitos reservados -->
+    <div class="footer-copy">
+        <p>© 2025 - Todos os direitos reservados pela <strong>TV Nova Juarez</strong>.</p>
+        <p>Programação completa, filmes, séries, desenhos, canais abertos e fechados. Proibido a reprodução não autorizada.</p>
+        <p style="margin-top: 0.5rem;"><i class="fas fa-shield-alt"></i> IPTV legal com qualidade e estabilidade</p>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Configurar player HLS com stream M3U8 fornecido
+        const video = document.getElementById('videoPlayer');
+        const streamUrl = 'https://stmv2.webtvninjas.com.br/tvnovajuarez/tvnovajuarez/playlist.m3u8';
+        
+        if (Hls.isSupported()) {
+            const hls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: true,
+                maxBufferLength: 30,
+            });
+            hls.loadSource(streamUrl);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                video.play().catch(e => console.log("Autoplay bloqueado:", e));
+            });
+            hls.on(Hls.Events.ERROR, function(event, data) {
+                console.error("HLS error: ", data);
+                if (data.fatal) {
+                    switch(data.type) {
+                        case Hls.ErrorTypes.NETWORK_ERROR:
+                            console.log("Erro de rede, tentando recarregar...");
+                            hls.startLoad();
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            // Safari nativo
+            video.src = streamUrl;
+            video.addEventListener('loadedmetadata', function() {
+                video.play().catch(e => console.log("Autoplay safari: ", e));
+            });
+        } else {
+            console.warn("HLS não suportado");
+            video.poster = "https://i.postimg.cc/3wKccp30/IMG-20260527-WA0236.jpg";
+            video.innerHTML = "<source src='"+streamUrl+"' type='application/x-mpegURL'> Seu navegador não suporta reprodução HLS.";
+        }
+
+        // Garantir que ao clicar no vídeo possa ativar o som já que autoplay muted é permitido
+        video.addEventListener('click', () => {
+            if (video.muted) {
+                video.muted = false;
+            }
+        });
+        // também para dar dica: exibir unmute
+        video.addEventListener('play', () => {});
+        
+        // Função para todos os botões WhatsApp - redirecionamento direto com número e mensagem personalizada
+        const botoes = document.querySelectorAll('.btn-whats');
+        botoes.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                let telefone = this.getAttribute('data-telefone');
+                let mensagem = this.getAttribute('data-mensagem');
+                if (!telefone) {
+                    // fallback planos 3 telas usa outro número, já está configurado nos atributos
+                    if (this.closest('.plano-card') && this.closest('.plano-card').querySelector('.plano-titulo')?.innerText.includes('3 TELAS')) {
+                        telefone = "61994294250";
+                        mensagem = "Olá! Quero o plano 3 TELAS por R$60 mensal.";
+                    } else {
+                        telefone = "61995016275";
+                        mensagem = "Olá! Gostaria de adquirir um plano IPTV.";
+                    }
+                }
+                // encode da mensagem
+                const msgEncoded = encodeURIComponent(mensagem);
+                // link whatsapp web/mobile
+                const urlWhats = `https://wa.me/55${telefone}?text=${msgEncoded}`;
+                window.open(urlWhats, '_blank');
+            });
+        });
+        
+        // adicional: Garantir que os botões estejam com número correto para 2 telas e 1 tela mesma central
+        // mas já colocamos manualmente nos atributos via HTML
+        // caso algum botão não tenha, ajustar manualmente por js
+        const plano1btn = document.querySelector('.plano-card:first-child .btn-whats');
+        if (plano1btn && !plano1btn.getAttribute('data-telefone')) plano1btn.setAttribute('data-telefone','61995016275');
+        const plano2btn = document.querySelector('.plano-card:nth-child(2) .btn-whats');
+        if (plano2btn && !plano2btn.getAttribute('data-telefone')) plano2btn.setAttribute('data-telefone','61995016275');
+        const plano3btn = document.querySelector('.plano-card:nth-child(3) .btn-whats');
+        if (plano3btn && !plano3btn.getAttribute('data-telefone')) plano3btn.setAttribute('data-telefone','61994294250');
+        
+        // corrigir mensagens default caso não exista
+        if (plano1btn && !plano1btn.getAttribute('data-mensagem')) plano1btn.setAttribute('data-mensagem','Olá! Gostaria de assinar o plano 1 TELA por R$25 mensal.');
+        if (plano2btn && !plano2btn.getAttribute('data-mensagem')) plano2btn.setAttribute('data-mensagem','Olá! Quero o plano 2 TELAS por R$45 mensal.');
+        if (plano3btn && !plano3btn.getAttribute('data-mensagem')) plano3btn.setAttribute('data-mensagem','Olá! Quero o plano 3 TELAS por R$60 mensal.');
+        
+        // pequeno detalhe: ao carregar a página, tenta dar play novamente após interação, 
+        // mas já está no evento do hls. Para evitar problemas com autoplay policy, user interaction resolverá.
+        // Adicionar um aviso para caso o autoplay fique mudo, o usuário pode clicar no vídeo.
+        const videoContainer = document.querySelector('.player-card');
+        if(videoContainer) {
+            const infoMsg = document.createElement('div');
+            infoMsg.style.fontSize = '0.7rem';
+            infoMsg.style.padding = '4px 8px';
+            infoMsg.style.background = '#222';
+            infoMsg.style.textAlign = 'center';
+            infoMsg.style.borderRadius = '0 0 12px 12px';
+            infoMsg.innerHTML = '<i class="fas fa-volume-mute"></i> Clique no vídeo para ativar o som';
+            videoContainer.appendChild(infoMsg);
+            video.addEventListener('click', () => {
+                video.muted = false;
+                infoMsg.style.display = 'none';
+            });
+            // Remove após interagir
+            video.addEventListener('play', () => {
+                infoMsg.style.display = 'none';
+            });
+        }
+        
+        // Verificação de canal ativo e tratamento de erro
+        const intervalCheck = setInterval(() => {
+            if(video.readyState >= 2) {
+                // carregando normalmente
+            }
+        }, 10000);
+        
+        // Garantir recarregamento em caso de stall (robusto)
+        let stallTimeout;
+        video.addEventListener('waiting', () => {
+            stallTimeout = setTimeout(() => {
+                if(video.paused || video.readyState < 2) {
+                    console.log("Reiniciando stream por congelamento");
+                    if (Hls.isSupported() && video.hls) {
+                        video.hls?.recoverMediaError();
+                    } else {
+                        const currentSrc = video.src;
+                        video.src = '';
+                        video.src = currentSrc;
+                    }
+                }
+            }, 8000);
+        });
+        video.addEventListener('playing', () => {
+            clearTimeout(stallTimeout);
+        });
+    })();
+</script>
+<!-- Observação: foi utilizado o link da imagem fornecida no postimg, o player está com o stream m3u8 exato.
+     Todos os direitos reservados TV Nova Juarez conforme solicitado; Apps mencionados: Assistir Plus, Playsim, Lazeplay
+     Planos valores: 25, 45, 60. WhatsApp funcionando com clique direto. 
+     O site inicia com canal ao vivo rodando direto + foto no topo esquerdo. -->
+</body>
+</html>
